@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { Types } from "mongoose";
 import { ApiError, handleApiError } from "@/lib/api-error";
-import { auth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
+import { getServerAuthUser } from "@/lib/server-auth";
 import { adminUserUpdateSchema } from "@/lib/validators/admin-user";
 import { User } from "@/models/User";
 
@@ -21,7 +21,7 @@ export async function PUT(request: Request, { params }: Params) {
     const unauthorizedResponse = await requireAdmin();
     if (unauthorizedResponse) return unauthorizedResponse;
 
-    const session = await auth();
+    const sessionUser = await getServerAuthUser();
     const { id } = await params;
     if (isInvalidObjectId(id)) {
       throw new ApiError("Invalid user id.", 400);
@@ -34,7 +34,7 @@ export async function PUT(request: Request, { params }: Params) {
       throw new ApiError("User not found.", 404);
     }
 
-    const isSelf = String(existingUser._id) === session?.user?.id;
+    const isSelf = String(existingUser._id) === sessionUser?.id;
 
     if (isSelf && payload.role === "customer") {
       throw new ApiError("You cannot remove your own admin role.", 400);

@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Types } from "mongoose";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
+import { getServerAuthUser } from "@/lib/server-auth";
 import { Order } from "@/models/Order";
 
 type Params = { params: Promise<{ id: string }> };
@@ -17,9 +17,9 @@ type OrderLineItem = {
 };
 
 export default async function AdminOrderDetailsPage({ params }: Params) {
-  const session = await auth();
-  if (!session?.user) redirect("/sign-in");
-  if (session.user.role !== "admin") redirect("/");
+  const user = await getServerAuthUser();
+  if (!user) redirect("/sign-in");
+  if (user.role !== "admin") redirect("/");
 
   const { id } = await params;
   if (!Types.ObjectId.isValid(id)) notFound();

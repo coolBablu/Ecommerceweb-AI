@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { getServerAuthUser } from "@/lib/server-auth";
 
 export async function requireAdmin() {
-  const session = await auth();
-  const signedInUser = session?.user;
+  const signedInUser = await getServerAuthUser();
 
   if (!signedInUser) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });

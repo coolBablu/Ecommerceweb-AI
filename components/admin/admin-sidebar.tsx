@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
+import { useAuth } from "@/components/providers/session-provider";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -42,6 +42,8 @@ type AdminSidebarProps = {
 };
 
 export function AdminSidebar({ collapsed, onToggle, onNavigate }: AdminSidebarProps) {
+  const router = useRouter();
+  const { logout } = useAuth();
   const pathname = usePathname();
 
   return (
@@ -106,8 +108,10 @@ export function AdminSidebar({ collapsed, onToggle, onNavigate }: AdminSidebarPr
         })}
       </nav>
       <button
-        onClick={() => {
-          void signOut({ callbackUrl: "/sign-in" });
+        onClick={async () => {
+          await logout();
+          router.push("/sign-in");
+          router.refresh();
           onNavigate?.();
         }}
         className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-600 transition hover:bg-rose-100"

@@ -1,18 +1,21 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { KeyRound, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { useAuth } from "@/components/providers/session-provider";
 
 export default function SignInPage() {
   const router = useRouter();
-  const callbackUrl = "/admin";
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -21,22 +24,22 @@ export default function SignInPage() {
     setError("");
     setIsSubmitting(true);
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-      callbackUrl,
-    });
-
-    setIsSubmitting(false);
-
-    if (result?.error) {
-      setError("Invalid credentials. Please try again.");
-      return;
+    try {
+      const user = await login(email, password);
+      const safeCallbackUrl =
+        callbackUrl && callbackUrl !== "/sign-in" ? callbackUrl : undefined;
+      const targetUrl = safeCallbackUrl || (user.role === "admin" ? "/admin" : "/");
+      router.push(targetUrl);
+      router.refresh();
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : "Login failed. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    router.push(callbackUrl);
-    router.refresh();
   }
 
   return (
@@ -53,11 +56,11 @@ export default function SignInPage() {
           <div className="relative">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
               <Sparkles className="size-3.5" />
-              Secure admin access
+              Secure account access
             </p>
             <h1 className="mt-5 text-3xl font-black sm:text-4xl">Welcome back to KiddyNest</h1>
             <p className="mt-3 max-w-sm text-sm text-white/90">
-              Manage products, orders and customer experiences from one premium dashboard.
+              Sign in to continue shopping or manage your admin dashboard based on your role.
             </p>
             <div className="mt-8 flex items-center gap-2 text-sm text-white/90">
               <ShieldCheck className="size-4" />
@@ -68,7 +71,9 @@ export default function SignInPage() {
 
         <div className="p-6 sm:p-8">
           <h2 className="text-2xl font-extrabold text-foreground">Sign in</h2>
-          <p className="mt-2 text-sm text-muted">Use your admin credentials to continue.</p>
+          <p className="mt-2 text-sm text-muted">
+            Customers can sign up and login. Admins can login only (no public signup).
+          </p>
 
           <form className="mt-6 space-y-4" onSubmit={onSubmit}>
             <label className="block space-y-1">
@@ -90,12 +95,20 @@ export default function SignInPage() {
               <div className="flex items-center gap-2 rounded-xl border border-black/15 px-3">
                 <KeyRound className="size-4 text-forestGreen" />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   className="h-11 w-full bg-transparent outline-none"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="text-muted transition hover:text-foreground"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
               </div>
             </label>
 
@@ -110,14 +123,14 @@ export default function SignInPage() {
             </button>
           </form>
           <p className="mt-4 text-sm text-muted">
-            Need a new account?{" "}
+            New customer?{" "}
             <Link href="/sign-up" className="font-semibold text-forestGreen">
-              Create one here
+              Create account
             </Link>
           </p>
           <div className="mt-5 rounded-xl border border-forestGreen/20 bg-forestGreen/5 p-3">
             <p className="text-xs font-bold uppercase tracking-wide text-forestGreen">
-              Demo admin login (local)
+              Admin login (local)
             </p>
             <p className="mt-1 text-sm text-foreground">
               Email: <span className="font-semibold">admin@kiddynest.local</span>

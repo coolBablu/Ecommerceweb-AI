@@ -12,9 +12,10 @@ import {
   UserRound,
   LogOut,
 } from "lucide-react";
-import { signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { MessageDropdown } from "@/components/admin/message-dropdown";
 import { NotificationDropdown } from "@/components/admin/notification-dropdown";
+import { useAuth } from "@/components/providers/session-provider";
 import { useAdminStore } from "@/store/use-admin-store";
 
 type TopNavbarProps = {
@@ -23,6 +24,8 @@ type TopNavbarProps = {
 };
 
 export function TopNavbar({ userName, userRole }: TopNavbarProps) {
+  const router = useRouter();
+  const { logout } = useAuth();
   const isDarkMode = useAdminStore((state) => state.isDarkMode);
   const toggleDarkMode = useAdminStore((state) => state.toggleDarkMode);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -98,7 +101,11 @@ export function TopNavbar({ userName, userRole }: TopNavbarProps) {
                 Change Password
               </button>
               <button
-                onClick={() => void signOut({ callbackUrl: "/sign-in" })}
+                onClick={async () => {
+                  await logout();
+                  router.push("/sign-in");
+                  router.refresh();
+                }}
                 className="admin-dropdown-item admin-dropdown-danger flex w-full items-center gap-2 px-3 py-2 text-left text-xs"
               >
                 <LogOut className="size-3.5" />

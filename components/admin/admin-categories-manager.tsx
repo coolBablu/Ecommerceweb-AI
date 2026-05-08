@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { buildApiUrl, getApiHeaders } from "@/lib/api-client";
 
 type CategoryRow = {
   _id: string;
@@ -37,9 +38,9 @@ export function AdminCategoriesManager({ initialCategories }: AdminCategoriesMan
     setLoading(true);
     setMessage("");
     try {
-      const response = await fetch("/api/categories", {
+      const response = await fetch(buildApiUrl("/api/categories"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getApiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           name: name.trim(),
           slug: (slug || slugify(name)).trim(),

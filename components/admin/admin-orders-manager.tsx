@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownAZ, ArrowUpZA, Download } from "lucide-react";
+import { buildApiUrl, getApiHeaders } from "@/lib/api-client";
 import { useAdminStore } from "@/store/use-admin-store";
 
 type OrderRow = {
@@ -78,7 +79,10 @@ export function AdminOrdersManager({ initialOrders }: AdminOrdersManagerProps) {
   }, [initialOrders, setStoreOrders]);
 
   async function loadOrders() {
-    const response = await fetch("/api/orders", { cache: "no-store" });
+    const response = await fetch(buildApiUrl("/api/orders"), {
+      cache: "no-store",
+      headers: getApiHeaders(),
+    });
     const data = (await response.json()) as OrderRow[] | { message?: string };
     if (!response.ok || !Array.isArray(data)) {
       setMessage((!Array.isArray(data) && data.message) || "Failed to load orders.");
@@ -90,9 +94,9 @@ export function AdminOrdersManager({ initialOrders }: AdminOrdersManagerProps) {
   }
 
   async function updateOrder(orderId: string, nextStatus: string, nextPayment: string) {
-    const response = await fetch(`/api/orders/${orderId}`, {
+    const response = await fetch(buildApiUrl(`/api/orders/${orderId}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ status: nextStatus, paymentStatus: nextPayment }),
     });
     const data = (await response.json()) as { message?: string };
@@ -113,9 +117,9 @@ export function AdminOrdersManager({ initialOrders }: AdminOrdersManagerProps) {
 
     await Promise.all(
       selectedOrders.map((order) =>
-        fetch(`/api/orders/${order._id}`, {
+        fetch(buildApiUrl(`/api/orders/${order._id}`), {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: getApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
             status: bulkStatus,
             paymentStatus: bulkPaymentStatus || order.paymentStatus,

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownAZ, ArrowUpZA, Download } from "lucide-react";
+import { buildApiUrl, getApiHeaders } from "@/lib/api-client";
 import { useAdminStore } from "@/store/use-admin-store";
 
 type UserRow = {
@@ -73,8 +74,9 @@ export function AdminUsersManager({
       params.set("page", String(nextPage));
       params.set("limit", "12");
 
-      const response = await fetch(`/api/users?${params.toString()}`, {
+      const response = await fetch(buildApiUrl(`/api/users?${params.toString()}`), {
         cache: "no-store",
+        headers: getApiHeaders(),
       });
       const data = (await response.json()) as UsersResponse | { message?: string };
       if (!response.ok || !("data" in data)) {
@@ -130,9 +132,9 @@ export function AdminUsersManager({
   async function saveUser(user: UserRow) {
     setMessage("");
     const newPassword = resetPasswords[user._id]?.trim();
-    const response = await fetch(`/api/users/${user._id}`, {
+    const response = await fetch(buildApiUrl(`/api/users/${user._id}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         role: user.role,
         isActive: user.isActive,
@@ -157,9 +159,9 @@ export function AdminUsersManager({
     const selectedUsers = users.filter((user) => selectedUserIds.includes(user._id));
     await Promise.all(
       selectedUsers.map((user) =>
-        fetch(`/api/users/${user._id}`, {
+        fetch(buildApiUrl(`/api/users/${user._id}`), {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: getApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
             role: bulkRole || user.role,
             isActive: bulkStatus === "active",

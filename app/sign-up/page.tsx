@@ -3,15 +3,18 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Mail, Shield, UserRound } from "lucide-react";
+import { BadgeCheck, Eye, EyeOff, Mail, Shield, UserRound } from "lucide-react";
+import { useAuth } from "@/components/providers/session-provider";
+import { buildApiUrl } from "@/lib/api-client";
 
 export default function SignUpPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -20,7 +23,7 @@ export default function SignUpPage() {
     setMessage("");
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch(buildApiUrl("/api/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
@@ -31,18 +34,7 @@ export default function SignUpPage() {
         return;
       }
 
-      const signInResult = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-
-      if (signInResult?.error) {
-        setMessage("Account created. Please sign in.");
-        router.push("/sign-in");
-        return;
-      }
-
+      await login(email, password);
       router.push("/");
       router.refresh();
     } catch {
@@ -58,7 +50,7 @@ export default function SignUpPage() {
         <div className="p-6 sm:p-8">
           <h1 className="text-2xl font-black text-foreground">Create account</h1>
           <p className="mt-2 text-sm text-muted">
-            Create your account to shop, place orders, and track activity.
+            Create your customer account to shop, place orders, and track activity.
           </p>
           <form className="mt-6 space-y-3" onSubmit={onSubmit}>
             <div className="flex items-center gap-2 rounded-xl border border-black/15 px-3">
@@ -87,12 +79,20 @@ export default function SignUpPage() {
               <input
                 className="h-11 w-full bg-transparent outline-none"
                 placeholder="Password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 minLength={8}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="text-muted transition hover:text-foreground"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
             </div>
             {message ? <p className="text-sm text-forestGreen">{message}</p> : null}
             <button
@@ -107,6 +107,9 @@ export default function SignUpPage() {
             <Link href="/sign-in" className="font-semibold text-forestGreen">
               Sign in
             </Link>
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            Admin accounts are not created from signup. Admin can login only.
           </p>
         </div>
         <div className="relative min-h-[320px] p-8 text-white">

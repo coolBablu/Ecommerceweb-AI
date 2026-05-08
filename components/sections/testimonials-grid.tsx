@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Slider from "react-slick";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/lib/mock-data";
+import { buildApiUrl } from "@/lib/api-client";
 import { TestimonialCard } from "@/components/sections/testimonial-card";
 
 type ArrowProps = {
@@ -43,7 +44,7 @@ export function TestimonialsGrid() {
     let mounted = true;
     async function loadTestimonials() {
       try {
-        const response = await fetch("/api/testimonials", { cache: "no-store" });
+        const response = await fetch(buildApiUrl("/api/testimonials"), { cache: "no-store" });
         if (!response.ok) return;
         const data = (await response.json()) as Array<Testimonial & { _id?: string }>;
         if (mounted && data.length > 0) {

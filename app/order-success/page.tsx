@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { CircleCheckBig } from "lucide-react";
 
 export default function OrderSuccessPage() {
   return (
     <div className="section-shell py-14">
       <section className="mx-auto max-w-2xl rounded-2xl border border-black/10 bg-white p-8 text-center shadow-sm">
-        <p className="text-5xl">✅</p>
+        <div className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-forestGreen/10 text-forestGreen">
+          <CircleCheckBig className="size-9" />
+        </div>
         <h1 className="mt-4 font-display text-3xl font-extrabold text-foreground">
           Order placed successfully
         </h1>

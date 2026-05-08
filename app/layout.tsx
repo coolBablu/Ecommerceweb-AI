@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import { RouteAwareAccessories } from "@/components/layout/route-aware-accessories";
 import { RouteAwareFooter } from "@/components/layout/route-aware-footer";
 import { RouteAwareHeader } from "@/components/layout/route-aware-header";
+import { AuthSessionProvider } from "@/components/providers/session-provider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -33,10 +34,12 @@ export default function RootLayout({
       className={`${poppins.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <RouteAwareHeader />
-        <main className="flex-1">{children}</main>
-        <RouteAwareAccessories />
-        <RouteAwareFooter />
+        <AuthSessionProvider>
+          <RouteAwareHeader />
+          <main className="flex-1">{children}</main>
+          <RouteAwareAccessories />
+          <RouteAwareFooter />
+        </AuthSessionProvider>
       </body>
     </html>
   );

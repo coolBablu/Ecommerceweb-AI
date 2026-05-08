@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useCart } from "@/hooks/use-cart";
+import { buildApiUrl } from "@/lib/api-client";
 import { useAppStore } from "@/store/use-app-store";
 
 type CheckoutForm = {
@@ -91,7 +92,7 @@ export default function CheckoutPage() {
   }
 
   async function createOrder(paymentStatus: "pending" | "paid", paymentReference?: string) {
-    const response = await fetch("/api/orders", {
+    const response = await fetch(buildApiUrl("/api/orders"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(buildOrderPayload(paymentStatus, paymentReference)),
@@ -117,7 +118,7 @@ export default function CheckoutPage() {
   }
 
   async function openRazorpayCheckout() {
-    const orderResponse = await fetch("/api/payments/razorpay/order", {
+    const orderResponse = await fetch(buildApiUrl("/api/payments/razorpay/order"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount: grandTotal, receipt: `kiddynest_${Date.now()}` }),
@@ -156,7 +157,7 @@ export default function CheckoutPage() {
         theme: { color: "#0B6623" },
         handler: async (response: RazorpaySuccessResponse) => {
           try {
-            const verifyResponse = await fetch("/api/payments/razorpay/verify", {
+            const verifyResponse = await fetch(buildApiUrl("/api/payments/razorpay/verify"), {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(response),

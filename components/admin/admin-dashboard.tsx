@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { buildApiUrl, getApiHeaders } from "@/lib/api-client";
 
 type Product = {
   _id: string;
@@ -106,10 +107,13 @@ export function AdminDashboard({
   async function loadData() {
     try {
       const [productsRes, testimonialsRes, ordersRes, usersRes] = await Promise.all([
-        fetch("/api/products?limit=50", { cache: "no-store" }),
-        fetch("/api/testimonials", { cache: "no-store" }),
-        fetch("/api/orders", { cache: "no-store" }),
-        fetch("/api/users", { cache: "no-store" }),
+        fetch(buildApiUrl("/api/products?limit=50"), {
+          cache: "no-store",
+          headers: getApiHeaders(),
+        }),
+        fetch(buildApiUrl("/api/testimonials"), { cache: "no-store" }),
+        fetch(buildApiUrl("/api/orders"), { cache: "no-store", headers: getApiHeaders() }),
+        fetch(buildApiUrl("/api/users"), { cache: "no-store", headers: getApiHeaders() }),
       ]);
 
       if (productsRes.ok) {
@@ -139,9 +143,9 @@ export function AdminDashboard({
     setMessage("");
     setLoading(true);
     try {
-      const response = await fetch("/api/products", {
+      const response = await fetch(buildApiUrl("/api/products"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getApiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           title: productForm.title,
           description: productForm.description,
@@ -168,7 +172,10 @@ export function AdminDashboard({
 
   async function removeProduct(id: string) {
     setMessage("");
-    const response = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    const response = await fetch(buildApiUrl(`/api/products/${id}`), {
+      method: "DELETE",
+      headers: getApiHeaders(),
+    });
     if (!response.ok) {
       setMessage("Failed to remove product.");
       return;
@@ -180,9 +187,9 @@ export function AdminDashboard({
   async function saveEditedProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editProductForm) return;
-    const response = await fetch(`/api/products/${editProductForm._id}`, {
+    const response = await fetch(buildApiUrl(`/api/products/${editProductForm._id}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         title: editProductForm.title,
         description: editProductForm.description,
@@ -208,9 +215,9 @@ export function AdminDashboard({
     setMessage("");
     setLoading(true);
     try {
-      const response = await fetch("/api/testimonials", {
+      const response = await fetch(buildApiUrl("/api/testimonials"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getApiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           name: testimonialForm.name,
           role: testimonialForm.role,
@@ -236,9 +243,9 @@ export function AdminDashboard({
   async function saveEditedTestimonial(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editTestimonialForm) return;
-    const response = await fetch(`/api/testimonials/${editTestimonialForm._id}`, {
+    const response = await fetch(buildApiUrl(`/api/testimonials/${editTestimonialForm._id}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         name: editTestimonialForm.name,
         role: editTestimonialForm.role,
@@ -258,9 +265,9 @@ export function AdminDashboard({
   }
 
   async function updateOrderStatus(orderId: string, status: string, paymentStatus: string) {
-    const response = await fetch(`/api/orders/${orderId}`, {
+    const response = await fetch(buildApiUrl(`/api/orders/${orderId}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ status, paymentStatus }),
     });
     if (!response.ok) {
@@ -273,9 +280,9 @@ export function AdminDashboard({
 
   async function updateUserControl(userId: string, role: User["role"], isActive: boolean) {
     const newPassword = resetPasswords[userId]?.trim();
-    const response = await fetch(`/api/users/${userId}`, {
+    const response = await fetch(buildApiUrl(`/api/users/${userId}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         role,
         isActive,

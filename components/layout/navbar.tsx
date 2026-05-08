@@ -2,12 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Heart, LogIn, Menu, ShoppingBag, UserPlus } from "lucide-react";
+import {
+  ChevronDown,
+  Heart,
+  LogIn,
+  LogOut,
+  Menu,
+  ShoppingBag,
+  UserPlus,
+} from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { Logo } from "@/components/ui/logo";
+import { useAuth } from "@/components/providers/session-provider";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { categories } from "@/lib/mock-data";
 import { useAppStore } from "@/store/use-app-store";
@@ -23,10 +32,13 @@ const navItems = [
 const mobileNavItems = [{ href: "/", label: "Home" }, ...navItems];
 
 export function Navbar() {
+  const { user, status, logout } = useAuth();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showMegaMenu, setShowMegaMenu] = useState(false);
   const [showCartMenu, setShowCartMenu] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
   const { totalItems } = useCart();
   const cart = useAppStore((state) => state.cart);
   const wishlistCount = useAppStore((state) => state.wishlist.length);
@@ -39,6 +51,23 @@ export function Navbar() {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   }
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (!userMenuRef.current) return;
+      if (!userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const isAuthenticated = status === "authenticated" && !!user;
+  const avatarText =
+    (user?.name?.trim()?.charAt(0) || user?.email?.charAt(0) || "U").toUpperCase();
 
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur-xl">
@@ -189,20 +218,54 @@ export function Navbar() {
               </motion.span>
             ) : null}
           </Link>
-          <Link
-            href="/sign-in"
-            className="hidden items-center rounded-full border border-black/15 px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-black/[0.04] md:inline-flex"
-          >
-            <LogIn className="mr-1.5 size-4" />
-            Login
-          </Link>
-          <Link
-            href="/sign-up"
-            className="hidden items-center rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 md:inline-flex"
-          >
-            <UserPlus className="mr-1.5 size-4" />
-            Sign Up
-          </Link>
+          {isAuthenticated ? (
+            <div className="relative hidden md:block" ref={userMenuRef}>
+              <button
+                onClick={() => setShowUserMenu((prev) => !prev)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-forestGreen/10 text-forestGreen transition hover:bg-forestGreen/20"
+                aria-label="Open user menu"
+              >
+                <span className="text-sm font-black">{avatarText}</span>
+              </button>
+              {showUserMenu ? (
+                <div className="absolute right-0 top-12 z-40 w-52 rounded-2xl border border-black/10 bg-white p-2 shadow-lg shadow-black/10">
+                  <div className="mb-2 border-b border-black/10 px-2 pb-2">
+                    <p className="truncate text-sm font-bold text-foreground">
+                      {user?.name || "Customer"}
+                    </p>
+                    <p className="truncate text-xs text-muted">{user?.email}</p>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      await logout();
+                      window.location.href = "/";
+                    }}
+                    className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                  >
+                    <LogOut className="size-4" />
+                    Logout
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="hidden items-center rounded-full border border-black/15 px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-black/[0.04] md:inline-flex"
+              >
+                <LogIn className="mr-1.5 size-4" />
+                Login
+              </Link>
+              <Link
+                href="/sign-up"
+                className="hidden items-center rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 md:inline-flex"
+              >
+                <UserPlus className="mr-1.5 size-4" />
+                Sign Up
+              </Link>
+            </>
+          )}
           <button
             onClick={() => setIsMenuOpen(true)}
             className="rounded-full border border-forestGreen/20 px-3 py-2 text-sm font-semibold text-forestGreen lg:hidden"

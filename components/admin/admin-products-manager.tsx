@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowDownAZ, ArrowUpZA, X } from "lucide-react";
+import { buildApiUrl, getApiHeaders } from "@/lib/api-client";
 import { useAdminStore } from "@/store/use-admin-store";
 
 type ProductRow = {
@@ -83,8 +84,9 @@ export function AdminProductsManager({
       if (nextQuery) params.set("search", nextQuery);
       if (nextCategory) params.set("category", nextCategory);
 
-      const response = await fetch(`/api/products?${params.toString()}`, {
+      const response = await fetch(buildApiUrl(`/api/products?${params.toString()}`), {
         cache: "no-store",
+        headers: getApiHeaders(),
       });
       const data = (await response.json()) as ProductsResponse | { message?: string };
       if (!response.ok || !("data" in data)) {
@@ -136,9 +138,9 @@ export function AdminProductsManager({
     setMessage("");
     setLoading(true);
     try {
-      const response = await fetch("/api/products", {
+      const response = await fetch(buildApiUrl("/api/products"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getApiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           title: productForm.title,
           description: productForm.description,
@@ -176,7 +178,10 @@ export function AdminProductsManager({
   }
 
   async function removeProduct(id: string) {
-    const response = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    const response = await fetch(buildApiUrl(`/api/products/${id}`), {
+      method: "DELETE",
+      headers: getApiHeaders(),
+    });
     const data = (await response.json()) as { message?: string };
     if (!response.ok) {
       setMessage(data.message ?? "Failed to remove product.");
@@ -190,9 +195,9 @@ export function AdminProductsManager({
   async function saveEditedProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editProductForm) return;
-    const response = await fetch(`/api/products/${editProductForm._id}`, {
+    const response = await fetch(buildApiUrl(`/api/products/${editProductForm._id}`), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: getApiHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         title: editProductForm.title,
         description: editProductForm.description,
