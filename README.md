@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KiddoMart - Next.js Kids E-commerce Starter
 
-## Getting Started
+Production-ready starter built with Next.js App Router, Tailwind CSS, MongoDB integration, and
+NextAuth credentials-based admin authentication.
 
-First, run the development server:
+## Features
+
+- Next.js 16 App Router + TypeScript
+- Tailwind CSS (with `forestGreen` theme color)
+- Scalable folder architecture
+- MongoDB-ready product model + CRUD API routes
+- NextAuth starter auth with protected `/admin` route
+- ESLint + Prettier
+- Dockerized production build
+- GitHub Actions CI (lint + build)
+
+## Local setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `GET /api/products` - list products
+- `POST /api/products` - create a product
+- `GET /api/products/:id` - get one product
+- `PATCH /api/products/:id` - update product
+- `DELETE /api/products/:id` - delete product
+- `POST /api/orders` - place order
+- `GET /api/orders` - list orders (admin)
+- `PUT /api/orders/:id` - update order status/payment status (admin)
+- `GET /api/testimonials` - list testimonials
+- `POST /api/testimonials` - create testimonial (admin)
+- `PUT /api/testimonials/:id` - update testimonial (admin)
+- `DELETE /api/testimonials/:id` - delete testimonial (admin)
+- `POST /api/payments/razorpay/order` - create Razorpay order
+- `POST /api/payments/razorpay/verify` - verify Razorpay payment
 
-## Learn More
+## Auth starter
 
-To learn more about Next.js, take a look at the following resources:
+- Credentials login is now database-backed (hashed passwords with bcrypt).
+- Customer registration endpoint: `POST /api/auth/register` (used by `/sign-up`).
+- First admin setup:
+  - set `AUTH_ADMIN_EMAIL` and `AUTH_ADMIN_PASSWORD` in `.env.local`
+  - sign in once via `/sign-in` with those credentials
+  - admin user is auto-created in DB with role `admin`
+- `/admin` and admin APIs are protected by role-based middleware/guards.
+- `/admin/orders/:id` shows full order detail with line items and address.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Payments
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Razorpay integration is wired for card/UPI checkout flows.
 
-## Deploy on Vercel
+Required environment variables:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `RAZORPAY_KEY_ID`
+- `RAZORPAY_KEY_SECRET`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Quality checks
+
+```bash
+npm run lint
+npm run build
+npm run format
+```
+
+## Docker
+
+```bash
+docker build -t kiddomart .
+docker run -p 3000:3000 --env-file .env.local kiddomart
+```

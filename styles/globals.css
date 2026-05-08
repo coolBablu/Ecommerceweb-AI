@@ -1,0 +1,438 @@
+@import "slick-carousel/slick/slick.css";
+@import "slick-carousel/slick/slick-theme.css";
+@import "tailwindcss";
+
+:root {
+  --brand: #0b6623;
+  --secondary: #a8cfa8;
+  --surface: #ffffff;
+  --bg: #fff9f1;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #ffd66b;
+}
+
+[data-theme="forest-premium"] {
+  --brand: #0b6623;
+  --secondary: #a8cfa8;
+  --surface: #ffffff;
+  --bg: #fff9f1;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #ffd66b;
+}
+
+[data-theme="scandinavian-luxury"] {
+  --brand: #556b2f;
+  --secondary: #dcc7a1;
+  --surface: #ffffff;
+  --bg: #fafaf7;
+  --text: #3a312a;
+  --muted: #75665a;
+  --accent: #e8b86d;
+}
+
+[data-theme="modern-playful"] {
+  --brand: #059669;
+  --secondary: #7dd3fc;
+  --surface: #ffffff;
+  --bg: #faf7f2;
+  --text: #1f2937;
+  --muted: #64748b;
+  --accent: #fb7185;
+}
+
+[data-theme="soft-luxury"] {
+  --brand: #6c8ebf;
+  --secondary: #ffd6c9;
+  --surface: #ffffff;
+  --bg: #fffdf8;
+  --text: #2c3e50;
+  --muted: #67707d;
+  --accent: #ffe8a3;
+}
+
+[data-theme="premium-dark-kids"] {
+  --brand: #123524;
+  --secondary: #6ee7b7;
+  --surface: #1b2430;
+  --bg: #111827;
+  --text: #f9fafb;
+  --muted: #cbd5e1;
+  --accent: #eadbc8;
+}
+
+[data-theme="fun-colorful"] {
+  --brand: #ff6b6b;
+  --secondary: #4ecdc4;
+  --surface: #ffffff;
+  --bg: #fff8e7;
+  --text: #2d3436;
+  --muted: #5b6a6d;
+  --accent: #ffe66d;
+}
+
+[data-theme="candy-pop"] {
+  --brand: #ff4d8d;
+  --secondary: #8b5cf6;
+  --surface: #ffffff;
+  --bg: #fff5fb;
+  --text: #2b2d42;
+  --muted: #676a85;
+  --accent: #ffd93d;
+}
+
+[data-theme="sunny-day"] {
+  --brand: #f59e0b;
+  --secondary: #38bdf8;
+  --surface: #ffffff;
+  --bg: #fff7ed;
+  --text: #1e293b;
+  --muted: #64748b;
+  --accent: #f97316;
+}
+
+[data-theme="ocean-kids"] {
+  --brand: #0ea5e9;
+  --secondary: #14b8a6;
+  --surface: #ffffff;
+  --bg: #f0fdff;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #facc15;
+}
+
+[data-theme="strawberry-milk"] {
+  --brand: #fb7185;
+  --secondary: #fda4af;
+  --surface: #ffffff;
+  --bg: #fff1f2;
+  --text: #374151;
+  --muted: #6b7280;
+  --accent: #fde68a;
+}
+
+[data-theme="space-adventure"] {
+  --brand: #6366f1;
+  --secondary: #22d3ee;
+  --surface: #ffffff;
+  --bg: #eef2ff;
+  --text: #111827;
+  --muted: #6b7280;
+  --accent: #f472b6;
+}
+
+[data-theme="toy-store-classic"] {
+  --brand: #ef4444;
+  --secondary: #3b82f6;
+  --surface: #ffffff;
+  --bg: #fefce8;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #facc15;
+}
+
+[data-theme="eco-kids"] {
+  --brand: #16a34a;
+  --secondary: #86efac;
+  --surface: #ffffff;
+  --bg: #f7fee7;
+  --text: #14532d;
+  --muted: #4d7c0f;
+  --accent: #fcd34d;
+}
+
+[data-theme="royal-purple"] {
+  --brand: #5b21b6;
+  --secondary: #c4b5fd;
+  --surface: #ffffff;
+  --bg: #f8f7ff;
+  --text: #1e1b4b;
+  --muted: #4c1d95;
+  --accent: #fbbf24;
+}
+
+[data-theme="minty-fresh"] {
+  --brand: #10b981;
+  --secondary: #a7f3d0;
+  --surface: #ffffff;
+  --bg: #f0fdf4;
+  --text: #064e3b;
+  --muted: #047857;
+  --accent: #fde68a;
+}
+
+@theme inline {
+  --color-forestGreen: var(--brand);
+  --color-lightGreen: #d9f99d;
+  --color-softYellow: #fef08a;
+  --color-creamWhite: #fffcf4;
+  --color-beige: #f3e8d3;
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Force a consistent semi-bold text system across the app. */
+:where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    a,
+    button,
+    label,
+    li,
+    input,
+    select,
+    textarea
+  ) {
+  font-weight: 600 !important;
+}
+
+.section-shell {
+  @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+}
+
+.product-slick-slider .slick-dots li button:before {
+  color: var(--brand);
+}
+
+.testimonial-slider {
+  position: relative;
+  padding-bottom: 2.2rem;
+}
+
+.testimonial-slider .slick-list {
+  overflow: visible;
+}
+
+.testimonial-slider .slick-track {
+  display: flex;
+  align-items: center;
+}
+
+.testimonial-slider .slick-slide {
+  opacity: 0.6;
+  transform: scale(0.92);
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+
+.testimonial-slider .slick-center {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.testimonial-slider .slick-dots {
+  bottom: -6px;
+}
+
+.testimonial-slider .slick-dots li button:before {
+  color: var(--brand);
+  font-size: 10px;
+  opacity: 0.35;
+}
+
+.testimonial-slider .slick-dots li.slick-active button:before {
+  opacity: 1;
+}
+
+.testimonial-arrow {
+  position: absolute;
+  top: 42%;
+  z-index: 10;
+  display: inline-flex;
+  height: 2.2rem;
+  width: 2.2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 18%, white);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--brand);
+  transition: all 180ms ease;
+}
+
+.testimonial-arrow:hover {
+  background: var(--brand);
+  color: white;
+}
+
+.testimonial-arrow-prev {
+  left: -0.6rem;
+}
+
+.testimonial-arrow-next {
+  right: -0.6rem;
+}
+
+@media (max-width: 768px) {
+  .testimonial-arrow {
+    display: none;
+  }
+}
+
+:where(.shadow-sm) {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+:where(.shadow) {
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+:where(.shadow-lg) {
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07) !important;
+}
+
+:where(.shadow-xl),
+:where(.shadow-2xl) {
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+.brand-marquee {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.brand-marquee-track {
+  animation: brand-marquee-move 26s linear infinite;
+}
+
+@keyframes brand-marquee-move {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+:where([class*="rounded-[2rem]"]) {
+  border-radius: 1.15rem !important;
+}
+
+:where([class*="rounded-3xl"]) {
+  border-radius: 0.95rem !important;
+}
+
+:where([class*="rounded-2xl"]) {
+  border-radius: 0.8rem !important;
+}
+
+:where([class*="rounded-xl"]) {
+  border-radius: 0.65rem !important;
+}
+
+/* Admin dark mode + scoped dashboard look */
+body.admin-dark {
+  --bg: #0b1110;
+  --surface: #111827;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+}
+
+body.admin-dark .admin-shell {
+  background: #0b1110 !important;
+}
+
+body.admin-dark .admin-shell :where(.bg-white) {
+  background-color: #111827 !important;
+}
+
+body.admin-dark .admin-shell :where(.bg-white\/95) {
+  background-color: rgba(17, 24, 39, 0.95) !important;
+}
+
+body.admin-dark .admin-shell :where(.bg-black\/\[0\.02\]) {
+  background-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+body.admin-dark .admin-shell :where(.border-black\/10) {
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+.admin-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(11, 102, 35, 0.55) transparent;
+}
+
+.admin-shell *::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.admin-shell *::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(11, 102, 35, 0.45);
+}
+
+.admin-dropdown-panel {
+  border-radius: 0.8rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #111827;
+}
+
+.admin-dropdown-item {
+  border-radius: 0.65rem;
+  color: #111827;
+  transition: background-color 160ms ease;
+}
+
+.admin-dropdown-item:hover {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+.admin-dropdown-danger {
+  color: #e11d48;
+}
+
+.admin-dropdown-danger:hover {
+  background-color: rgba(225, 29, 72, 0.08);
+}
+
+body.admin-dark .admin-dropdown-panel {
+  border-color: rgba(148, 163, 184, 0.3);
+  background: #111827;
+  color: #e5e7eb;
+}
+
+body.admin-dark .admin-dropdown-item {
+  color: #e5e7eb;
+}
+
+body.admin-dark .admin-dropdown-item:hover {
+  background-color: rgba(148, 163, 184, 0.16);
+}
+
+body.admin-dark .admin-dropdown-danger {
+  color: #fb7185;
+}
+
+body.admin-dark .admin-dropdown-danger:hover {
+  background-color: rgba(244, 63, 94, 0.14);
+}

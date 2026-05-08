@@ -1,65 +1,108 @@
 import Image from "next/image";
+import Link from "next/link";
+import { CategoryCard } from "@/components/sections/category-card";
+import { FAQAccordion } from "@/components/sections/faq-accordion";
+import { HeroBanner } from "@/components/sections/hero-banner";
+import { NewsletterSection } from "@/components/sections/newsletter-section";
+import { ProductSlider } from "@/components/sections/product-slider";
+import { SectionHeading } from "@/components/sections/section-heading";
+import { TestimonialsGrid } from "@/components/sections/testimonials-grid";
+import { TrustedBrandsCarousel } from "@/components/sections/trusted-brands-carousel";
+import { TrendingProductsShowcase } from "@/components/sections/trending-products-showcase";
+import {
+  blogPosts,
+  categories,
+  faqs,
+  trustedBrands,
+} from "@/lib/mock-data";
+import { getStorefrontProducts } from "@/lib/storefront-products";
 
-export default function Home() {
+export default async function HomePage() {
+  const products = await getStorefrontProducts();
+  const bestSellers = products.slice(2, 8);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="space-y-16 pb-10">
+      <HeroBanner />
+
+      <section className="section-shell">
+        <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.25em] text-forestGreen/60">
+          Trusted by premium brands
+        </p>
+        <TrustedBrandsCarousel brands={trustedBrands} />
+      </section>
+
+      <section className="section-shell">
+        <SectionHeading
+          eyebrow="Shop by category"
+          title="Category-first shopping experience"
+          description="Discover premium products through beautifully curated category journeys."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} />
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="section-shell">
+        <SectionHeading
+          eyebrow="Featured slider"
+          title="Large visual product carousel"
+          description="Slick carousel for premium browsing and high-conversion product storytelling."
+        />
+        <ProductSlider products={bestSellers} />
+      </section>
+
+      <TrendingProductsShowcase products={products} />
+
+      <section className="section-shell">
+        <SectionHeading eyebrow="Testimonials" title="Parents trust us, kids love us" />
+        <TestimonialsGrid />
+      </section>
+
+      <section className="section-shell">
+        <NewsletterSection />
+      </section>
+
+      <section className="section-shell">
+        <SectionHeading eyebrow="Gallery" title="Instagram-style moments from our community" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {products.slice(0, 6).map((item) => (
+            <div key={item.id} className="relative aspect-square overflow-hidden rounded-2xl shadow-lg">
+              <Image src={item.image} alt={item.title} fill className="object-cover transition duration-300 hover:scale-105" />
+            </div>
+          ))}
         </div>
-      </main>
+      </section>
+
+      <section className="section-shell">
+        <SectionHeading eyebrow="From the blog" title="Parenting, style, and smart shopping insights" />
+        <div className="grid gap-5 md:grid-cols-3">
+          {blogPosts.map((post) => (
+            <article key={post.slug} className="overflow-hidden rounded-3xl border border-black/10 bg-white shadow-lg shadow-black/5">
+              <div className="relative h-52">
+                <Image src={post.image} alt={post.title} fill className="object-cover transition duration-300 hover:scale-105" />
+              </div>
+              <div className="p-6">
+                <p className="text-xs font-semibold uppercase tracking-widest text-forestGreen/60">
+                  {post.date} • {post.readTime}
+                </p>
+                <h3 className="mt-3 text-xl font-black text-foreground">{post.title}</h3>
+                <p className="mt-2 text-sm text-muted">{post.excerpt}</p>
+                <Link href={`/blog/${post.slug}`} className="mt-4 inline-flex text-sm font-bold text-forestGreen">
+                  Read luxury guide →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-shell">
+        <SectionHeading eyebrow="FAQs" title="Answers to common questions" />
+        <FAQAccordion items={faqs} />
+      </section>
     </div>
   );
 }
